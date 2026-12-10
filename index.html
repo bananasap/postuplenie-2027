@@ -332,6 +332,48 @@
     .vuz-page-header { flex-direction: column; align-items: flex-start; }
     .header-actions { width: 100%; justify-content: space-between; }
   }
+
+  /* ===== МОБИЛЬНАЯ ОПТИМИЗАЦИЯ: ЛЕГКОСТЬ + ВЁРСТКА ===== */
+  @media (max-width: 768px) {
+    * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    :root { --surface-glass: rgba(16,19,27,0.86); }
+    :root[data-theme="light"] { --surface-glass: rgba(255,255,255,0.93); }
+
+    .background-orbs .orb { animation: none !important; filter: blur(70px); }
+    .header-content h1 { animation: none !important; }
+    .calculator-panel { padding: 16px; gap: 16px; }
+    .calculator-panel::before { animation: none !important; }
+    .total-score-box { animation: none !important; }
+    .subjects-grid { gap: 10px; }
+
+    .stats-bar { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-card { padding: 10px 12px; }
+    .stat-card::after { display: none; }
+    .stat-card:hover { transform: none; }
+    .stat-label { font-size: 9px; margin-bottom: 4px; }
+    .stat-value { font-size: 19px; }
+
+    .col-vuz, .col-dir, .col-score, .col-status { width: 100% !important; }
+    .col-note { display: block; }
+    .col-note .note-text { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .col-note .tag { font-size: 10px; margin-top: 4px; }
+    tbody tr { padding: 14px 16px; margin-bottom: 10px; }
+    .vuz-name { font-size: 15px; margin-bottom: 2px; }
+    .vuz-dir { margin-bottom: 8px; line-height: 1.35; }
+    .profile-text { font-size: 13px; line-height: 1.4; }
+    .score-badge { width: auto; padding: 6px 16px; margin-bottom: 6px; }
+    .score-badge.score-dream { animation: none; }
+    .chance-hint { justify-content: flex-start; margin-top: 4px; margin-bottom: 8px; }
+    .status-btn { padding: 9px 12px; margin-top: 4px; white-space: normal; }
+
+    .controls { gap: 10px; }
+    .filters-row { gap: 8px; }
+    .filter-group { padding: 5px 10px; gap: 6px; }
+
+    .vuz-card { animation: none !important; }
+    .vuz-card:hover { transform: none; }
+    .info-card:hover { transform: none; box-shadow: none; }
+  }
 </style>
 </head>
 <body>
@@ -675,6 +717,7 @@ const cv = document.getElementById('net');
 const ctx = cv.getContext('2d');
 let W = 0, H = 0, particles = [], sparks = [], streaks = [];
 let pMode = 'idle'; // idle | gather | explode
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
 let transitioning = false;
 let focusX = 0, focusY = 0;
 
@@ -684,7 +727,7 @@ function resizeCanvas() {
   if (particles.length === 0) initParticles();
 }
 function initParticles() {
-  const count = Math.min(130, Math.round(W * H / 14000));
+  const count = isMobile ? 42 : Math.min(130, Math.round(W * H / 14000));
   particles = [];
   for (let i = 0; i < count; i++) {
     particles.push({
@@ -739,7 +782,7 @@ function drawParticles(t) {
   const baseAlpha = isLight ? 0.5 : 0.8;
 
   // линии-связи
-  if (pMode === 'idle') {
+  if (pMode === 'idle' && !isMobile) {
     ctx.lineWidth = 1;
     for (let i = 0; i < particles.length; i++) {
       for (let j = i + 1; j < particles.length; j++) {
@@ -764,7 +807,7 @@ function drawParticles(t) {
     ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(${r},${g},${b},${baseAlpha * tw2})`;
     ctx.shadowColor = `rgba(${r},${g},${b},0.9)`;
-    ctx.shadowBlur = pMode === 'explode' ? 22 : 9;
+    ctx.shadowBlur = isMobile ? 0 : (pMode === 'explode' ? 22 : 9);
     ctx.fill();
     ctx.shadowBlur = 0;
   }
@@ -781,7 +824,7 @@ function drawParticles(t) {
     ctx.arc(s.x, s.y, s.s * s.life, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(${r},${g},${b},${s.life})`;
     ctx.shadowColor = `rgba(${r},${g},${b},1)`;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = isMobile ? 0 : 14;
     ctx.fill();
     ctx.shadowBlur = 0;
   }
@@ -809,7 +852,7 @@ function tickParticles() {
       if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
       if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
     }
-    if (Math.random() < 0.006 && streaks.length < 2) spawnStreak();
+    if (!isMobile && Math.random() < 0.006 && streaks.length < 2) spawnStreak();
   } else if (pMode === 'gather') {
     for (const p of particles) {
       p.x += (focusX - p.x) * 0.14 + Math.sin(p.tw) * 3;
@@ -839,6 +882,7 @@ function startExplosion() {
 
 // ================= МОРФ-ПЕРЕХОД =================
 function morph(switchFn) {
+  if (isMobile) { switchFn(); return; }
   if (transitioning) { switchFn(); return; }
   transitioning = true;
   focusX = W / 2; focusY = H * 0.4;
