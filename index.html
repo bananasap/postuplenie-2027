@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поступление 2027 — Штаб абитуриента</title>
+<style>
+  @property --spin { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  :root {
+    color-scheme: dark;
+    --bg-base: #06070A;
+    --surface-glass: rgba(18, 21, 30, 0.65);
+    --surface-solid: #0E1118;
+    --surface-hover: rgba(255, 255, 255, 0.04);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text-primary: #F8F9FA;
+    --text-secondary: #9BA3B5;
+    --text-muted: #5E6678;
+    --accent: #3B82F6;
+    --accent-glow: rgba(59, 130, 246, 0.4);
+    --success: #10B981;
+    --success-bg: rgba(16, 185, 129, 0.12);
+    --warning: #F59E0B;
+    --warning-bg: rgba(245, 158, 11, 0.12);
+    --danger: #EF4444;
+    --danger-bg: rgba(239, 68, 68, 0.12);
+    --dream: #8B5CF6;
+    --dream-bg: rgba(139, 92, 246, 0.12);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --transition: 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg-base: #F4F6FB;
+    --surface-glass: rgba(255, 255, 255, 0.8);
+    --surface-solid: #FFFFFF;
+    --surface-hover: rgba(0, 0, 0, 0.03);
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.15);
+    --text-primary: #06070A;
+    --text-secondary: #4B5563;
+    --text-muted: #9CA3AF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font); background: var(--bg-base); color: var(--text-primary);
+    min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    transition: background 0.4s ease, color 0.4s ease; overflow-x: hidden; position: relative;
+  }
+
+  /* ===== ФОН: НЕБУЛА + СЕТЬ ЧАСТИЦ ===== */
+  #net { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .background-orbs { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; overflow: hidden; pointer-events: none; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.4; animation: floatOrb 24s infinite alternate ease-in-out; }
+  .orb-1 { width: 640px; height: 640px; background: radial-gradient(circle, rgba(59,130,246,0.9) 0%, transparent 70%); top: -12%; left: -12%; animation-duration: 26s; }
+  .orb-2 { width: 540px; height: 540px; background: radial-gradient(circle, rgba(139,92,246,0.8) 0%, transparent 70%); bottom: -16%; right: -12%; animation-duration: 32s; animation-direction: alternate-reverse; }
+  .orb-3 { width: 460px; height: 460px; background: radial-gradient(circle, rgba(16,185,129,0.55) 0%, transparent 70%); top: 42%; left: 52%; animation-duration: 38s; }
+  .orb-4 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(236,72,153,0.4) 0%, transparent 70%); top: 8%; right: 24%; animation-duration: 29s; animation-direction: alternate-reverse; }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(90px, 60px) scale(1.12); }
+    66% { transform: translate(-70px, 30px) scale(0.94); }
+    100% { transform: translate(50px, 90px) scale(1.06); }
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.5); }
+
+  .container { max-width: 1440px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  /* ===== ПЕРЕХОД СТРАНИЦ (ТРАНСФОРМЕР) ===== */
+  .page { transition: transform 0.45s cubic-bezier(.55,0,.85,.36), opacity 0.45s ease, filter 0.45s ease; will-change: transform, opacity, filter; }
+  .page.hidden { display: none; }
+  .page-out { transform: scale(0.9) translateY(14px); opacity: 0; filter: blur(16px); pointer-events: none; }
+  .page-pre { transition: none; transform: scale(1.1) translateY(-10px); opacity: 0; filter: blur(18px); }
+  .shockwave { position: fixed; left: 50%; top: 38%; width: 24px; height: 24px; border-radius: 50%; pointer-events: none; z-index: 80;
+    border: 2px solid rgba(139,92,246,0.85); transform: translate(-50%,-50%) scale(0); animation: shock 0.85s cubic-bezier(.1,.6,.3,1) forwards; }
+  .shockwave.second { border-color: rgba(59,130,246,0.7); animation-delay: 0.12s; }
+  @keyframes shock { from { transform: translate(-50%,-50%) scale(0); opacity: 1; } to { transform: translate(-50%,-50%) scale(64); opacity: 0; } }
+
+  /* ===== ШАПКА ===== */
+  header { padding: 40px 0 24px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border-subtle); margin-bottom: 32px; gap: 24px; flex-wrap: wrap; }
+  .header-content h1 { font-size: 38px; font-weight: 800; letter-spacing: -1.5px;
+    background: linear-gradient(120deg, #FFFFFF 0%, #93C5FD 30%, #C4B5FD 55%, #FFFFFF 80%, #A1A9BA 100%);
+    background-size: 220% 220%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+    animation: gradientShift 9s ease infinite; }
+  [data-theme="light"] .header-content h1 { background: linear-gradient(120deg, #06070A 0%, #1D4ED8 40%, #7C3AED 60%, #06070A 100%); background-size: 220% 220%; -webkit-background-clip: text; animation: gradientShift 9s ease infinite; }
+  @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .header-content p { color: var(--text-secondary); font-size: 15px; font-weight: 500; }
+
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+  .header-btn { background: var(--surface-glass); border: 1px solid var(--border-subtle); padding: 12px 20px; border-radius: 12px;
+    display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-family: inherit; font-size: 14px; font-weight: 600;
+    transition: all var(--transition); backdrop-filter: blur(20px); }
+  .header-btn:hover { border-color: var(--border-strong); color: var(--text-primary); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .header-btn .icon { font-size: 16px; }
+  .icon-btn { background: var(--surface-glass); border: 1px solid var(--border-subtle); width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); font-family: inherit; font-size: 20px;
+    transition: all var(--transition); backdrop-filter: blur(20px); }
+  .icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); transform: translateY(-2px) rotate(15deg); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+  /* ===== КАЛЬКУЛЯТОР ===== */
+  .calculator-panel { position: relative; background: var(--surface-glass); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: 24px 32px; margin-bottom: 24px; backdrop-filter: blur(20px); box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; justify-content: space-between; overflow: hidden; }
+  .calculator-panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from var(--spin), transparent 0deg, rgba(59,130,246,0.9) 50deg, rgba(139,92,246,0.9) 110deg, rgba(16,185,129,0.7) 160deg, transparent 220deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: spinBorder 7s linear infinite; }
+  @keyframes spinBorder { to { --spin: 360deg; } }
+  .calculator-section { flex: 1; min-width: 280px; position: relative; }
+  .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .section-title-hint { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: none; letter-spacing: 0; }
+  .subjects-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .subject-input-group { display: flex; flex-direction: column; gap: 6px; min-width: 120px; flex: 1; }
+  .subject-input-group label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+  .subject-input-group input { background: var(--surface-solid); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px;
+    color: var(--text-primary); font-family: inherit; font-size: 15px; font-weight: 700; transition: all var(--transition); -moz-appearance: textfield; }
+  .subject-input-group input::-webkit-outer-spin-button, .subject-input-group input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .subject-input-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  .bonus-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .bonus-toggle { display: flex; align-items: flex-start; gap: 10px; background: var(--surface-solid); border: 1px solid var(--border-subtle);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer; transition: all var(--transition); font-size: 13px; font-weight: 600; color: var(--text-secondary); line-height: 1.3; }
+  .bonus-toggle:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .bonus-toggle.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 14px rgba(59,130,246,0.25); }
+  .bonus-toggle input { display: none; }
+  .bonus-toggle .bonus-value { flex-shrink: 0; background: rgba(255,255,255,0.06); color: var(--text-muted); font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 800; }
+  .bonus-toggle.active .bonus-value { background: var(--accent); color: #fff; }
+  .total-score-box { background: var(--surface-solid); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 16px 24px;
+    display: flex; flex-direction: column; align-items: center; min-width: 220px; box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+    align-self: stretch; justify-content: center; position: relative; animation: breatheGlow 4s ease-in-out infinite; }
+  @keyframes breatheGlow { 0%,100% { box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 0 18px rgba(59,130,246,0.12); } 50% { box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 0 34px rgba(139,92,246,0.3); } }
+  .total-score-label { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; }
+  .total-score-value { font-size: 42px; font-weight: 800; color: var(--accent); line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 24px var(--accent-glow); }
+  .total-score-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: center; line-height: 1.4; }
+  .total-score-hint b { color: var(--accent); }
+
+  /* ===== СЧЁТЧИКИ ===== */
+  .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { position: relative; overflow: hidden; background: var(--surface-glass); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: 20px 24px; backdrop-filter: blur(20px); transition: all var(--transition); }
+  .stat-card::after { content: ''; position: absolute; top: 0; left: -80%; width: 60%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.07), transparent); transform: skewX(-18deg); animation: shimmer 5s ease infinite; }
+  [data-theme="light"] .stat-card::after { background: linear-gradient(100deg, transparent, rgba(0,0,0,0.05), transparent); }
+  @keyframes shimmer { 0%, 55%, 100% { left: -80%; } 25% { left: 130%; } }
+  .stat-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+  .stat-card.danger { border-color: var(--danger); background: var(--danger-bg); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+  /* ===== ПАНЕЛЬ УПРАВЛЕНИЯ ===== */
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; align-items: center; }
+  .search-box { position: relative; flex: 1; min-width: 260px; max-width: 460px; }
+  .search-box svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
+  .search-box input { width: 100%; background: var(--surface-glass); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: 14px 16px 14px 44px; color: var(--text-primary); font-size: 14px; font-family: inherit; transition: all var(--transition); backdrop-filter: blur(20px); }
+  .search-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  .search-box input::placeholder { color: var(--text-muted); }
+
+  .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter-group { display: flex; align-items: center; gap: 8px; background: var(--surface-glass); padding: 6px 12px; border-radius: 100px;
+    border: 1px solid var(--border-subtle); backdrop-filter: blur(10px); }
+  .filter-group-label { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-right: 4px; }
+  .filter-btn { background: transparent; border: none; color: var(--text-secondary); padding: 6px 12px; border-radius: 100px; font-size: 13px;
+    font-weight: 600; cursor: pointer; white-space: nowrap; transition: all var(--transition); font-family: inherit; }
+  .filter-btn:hover { color: var(--text-primary); }
+  .filter-btn.active { background: var(--text-primary); color: var(--bg-base); }
+  .filter-btn.active[data-type="it"] { background: var(--accent); color: #fff; }
+  .filter-btn.active[data-type="ai"] { background: var(--dream); color: #fff; }
+  .filter-btn.active[data-type="ib"] { background: var(--warning); color: #fff; }
+  .filter-btn--star.active { background: var(--success); color: #fff; }
+
+  /* ===== ИСПРАВЛЕНИЕ ВЫПАДАШЕК (тёмная тема) ===== */
+  select.sort-select, select.vuz-select { background: var(--surface-glass); border: 1px solid var(--border-subtle); color: var(--text-primary);
+    padding: 12px 16px; border-radius: var(--radius-md); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; outline: none;
+    backdrop-filter: blur(20px); transition: all var(--transition); }
+  select.sort-select:focus, select.vuz-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  select option { background: var(--surface-solid); color: var(--text-primary); font-weight: 600; }
+  select option:checked { background: var(--accent); color: #fff; }
+  .vuz-select { padding: 6px 10px; font-size: 12px; border-radius: 100px; margin-left: auto; }
+  .sort-select { margin-left: auto; }
+
+  /* ===== ТАБЛИЦА ===== */
+  .table-wrapper { background: var(--surface-glass); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden;
+    backdrop-filter: blur(30px); box-shadow: 0 32px 64px rgba(0, 0, 0, 0.3); }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  thead th { padding: 20px 24px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle); background: rgba(0, 0, 0, 0.2); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(20px); }
+  [data-theme="light"] thead th { background: rgba(0,0,0,0.03); }
+  tbody tr { border-bottom: 1px solid var(--border-subtle); transition: background var(--transition), opacity 0.4s ease; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-hover); }
+  tbody tr.is-fav { background: linear-gradient(90deg, var(--warning-bg) 0%, transparent 25%); }
+  tbody tr.row-in { animation: rowIn 0.6s cubic-bezier(.22,.9,.32,1) both; }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(8px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+  td { padding: 18px 24px; vertical-align: middle; }
+
+  .col-num { width: 50px; color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; }
+  .col-fav { width: 50px; }
+  .col-vuz { width: 20%; }
+  .col-dir { width: 22%; }
+  .col-score { width: 180px; }
+  .col-status { width: 150px; }
+  .col-note { width: 22%; }
+
+  .fav-btn { background: transparent; border: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 4px; color: var(--text-muted);
+    transition: all var(--transition); font-family: inherit; }
+  .fav-btn:hover { transform: scale(1.3); color: var(--warning); }
+  .fav-btn.active { color: var(--warning); text-shadow: 0 0 12px rgba(245, 158, 11, 0.6); animation: favPop 0.35s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes favPop { 0% { transform: scale(0.4); } 60% { transform: scale(1.4); } 100% { transform: scale(1); } }
+
+  .vuz-name { font-weight: 700; color: var(--text-primary); font-size: 15px; margin-bottom: 4px; }
+  .vuz-dir { color: var(--text-secondary); font-size: 13px; line-height: 1.4; }
+  .profile-text { color: var(--text-secondary); font-size: 13.5px; line-height: 1.45; }
+
+  .type-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 6px; border: 1px solid transparent; }
+  .type-badge.it { background: var(--accent-glow); color: var(--accent); border-color: rgba(59,130,246,0.3); }
+  .type-badge.ai { background: var(--dream-bg); color: var(--dream); border-color: rgba(139,92,246,0.3); }
+  .type-badge.ib { background: var(--warning-bg); color: var(--warning); border-color: rgba(245,158,11,0.3); }
+
+  .score-badge { display: inline-flex; align-items: center; justify-content: center; padding: 6px 14px; border-radius: 100px; font-weight: 800;
+    font-size: 14px; font-variant-numeric: tabular-nums; border: 1px solid transparent; position: relative; }
+  .score-high { background: var(--danger-bg); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.3); }
+  .score-mid { background: var(--warning-bg); color: #FCD34D; border-color: rgba(245, 158, 11, 0.3); }
+  .score-low { background: var(--success-bg); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.3); }
+  .score-dream { background: var(--dream-bg); color: #C4B5FD; border-color: rgba(139, 92, 246, 0.3); animation: dreamPulse 3s ease-in-out infinite; }
+  .score-neutral { background: rgba(255,255,255,0.06); color: var(--text-secondary); border-color: var(--border-subtle); }
+  [data-theme="light"] .score-neutral { background: rgba(0,0,0,0.05); }
+  @keyframes dreamPulse { 0%,100% { box-shadow: 0 0 0 rgba(139,92,246,0); } 50% { box-shadow: 0 0 16px rgba(139,92,246,0.45); } }
+  [data-theme="light"] .score-high { color: #B91C1C; }
+  [data-theme="light"] .score-mid { color: #B45309; }
+  [data-theme="light"] .score-low { color: #047857; }
+  [data-theme="light"] .score-dream { color: #6D28D9; }
+
+  .chance-hint { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .chance-hint.ok { color: var(--success); }
+  .chance-hint.risk { color: var(--warning); }
+  .chance-hint.no { color: var(--danger); }
+
+  .status-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 100px;
+    border: 1px dashed var(--border-strong); background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all var(--transition); white-space: nowrap; width: 100%; }
+  .status-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); transform: translateY(-1px); }
+  .status-btn[data-status="applied"] { background: var(--accent-glow); border: 1px solid var(--accent); color: var(--accent); border-style: solid; }
+  .status-btn[data-status="original"] { background: var(--warning-bg); border: 1px solid var(--warning); color: var(--warning); border-style: solid; }
+  .status-btn[data-status="enrolled"] { background: var(--success-bg); border: 1px solid var(--success); color: var(--success); border-style: solid; }
+
+  .note-text { color: var(--text-secondary); font-size: 12.5px; line-height: 1.45; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
+  .tag-backup { background: rgba(168, 85, 247, 0.15); color: #D8B4FE; border: 1px solid rgba(168, 85, 247, 0.3); }
+  .tag-dream { background: rgba(59, 130, 246, 0.15); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .tag-estimate { background: rgba(255, 255, 255, 0.08); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+  [data-theme="light"] .tag-estimate { background: rgba(0,0,0,0.05); }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 15px; font-weight: 600; }
+  .empty-state .icon { font-size: 42px; display: block; margin-bottom: 12px; opacity: 0.6; }
+
+  /* ===== СТРАНИЦА ВУЗОВ ===== */
+  .vuz-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; padding-bottom: 48px; perspective: 1200px; }
+  .vuz-card { background: var(--surface-glass); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 28px;
+    backdrop-filter: blur(20px); display: flex; flex-direction: column; gap: 16px; transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    position: relative; overflow: hidden; transform-style: preserve-3d; will-change: transform; }
+  .vuz-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--dream), var(--success)); background-size: 200% 100%;
+    opacity: 0; transition: opacity var(--transition); animation: gradientShift 6s ease infinite; }
+  .vuz-card:hover { border-color: var(--border-strong); box-shadow: 0 24px 48px rgba(0,0,0,0.4); }
+  .vuz-card:hover::before { opacity: 1; }
+  .vuz-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .vuz-card-title { font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.3; }
+  .vuz-card-badge { background: var(--accent-glow); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; border: 1px solid rgba(59, 130, 246, 0.3); flex-shrink: 0; }
+  .vuz-card-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; flex: 1; }
+  .vuz-card-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .vuz-card-link { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 10px;
+    background: var(--surface-solid); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 13px; font-weight: 700;
+    text-decoration: none; transition: all var(--transition); }
+  .vuz-card-link:hover { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 8px 20px var(--accent-glow); }
+
+  .vuz-page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .vuz-page-header h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, #FFFFFF 0%, #A1A9BA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  [data-theme="light"] .vuz-page-header h1 { background: linear-gradient(135deg, #06070A 0%, #4B5563 100%); -webkit-background-clip: text; }
+  .back-btn { background: var(--surface-glass); border: 1px solid var(--border-subtle); padding: 12px 24px; border-radius: 100px; color: var(--text-primary);
+    font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition); display: flex; align-items: center; gap: 8px; backdrop-filter: blur(20px); }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateX(-4px); }
+
+  /* ===== ИНФО-БЛОКИ ===== */
+  .info-section { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+  .info-card { background: var(--surface-glass); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 32px;
+    backdrop-filter: blur(20px); transition: all var(--transition); }
+  .info-card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
+  .info-card h3 { font-size: 18px; margin-bottom: 20px; color: var(--text-primary); display: flex; align-items: center; gap: 12px; }
+  .info-card h3::before { content: ''; display: block; width: 4px; height: 20px; background: var(--accent); border-radius: 2px; box-shadow: 0 0 12px var(--accent-glow); }
+  .info-list { list-style: none; }
+  .info-list li { position: relative; padding-left: 24px; margin-bottom: 12px; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+  .info-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+  footer { margin-top: 64px; padding: 32px 0; border-top: 1px solid var(--border-subtle); text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  @media (max-width: 1200px) { .col-note, thead th.col-note { display: none; } }
+  @media (max-width: 900px) {
+    .calculator-panel { flex-direction: column; align-items: stretch; padding: 20px; }
+    .total-score-box { flex-direction: row; justify-content: space-between; align-items: center; }
+    .total-score-value { margin-top: 0; font-size: 32px; }
+    .filter-group { flex-wrap: wrap; }
+    .sort-select, .vuz-select { width: 100%; margin-left: 0; }
+  }
+  @media (max-width: 768px) {
+    .container { padding: 0 16px; }
+    header { flex-direction: column; align-items: flex-start; padding-top: 24px; }
+    .header-content h1 { font-size: 28px; }
+    .search-box { max-width: none; }
+    .subject-input-group { min-width: 100%; }
+    thead { display: none; }
+    tbody, tr, td { display: block; width: 100%; }
+    tbody tr { padding: 20px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); margin-bottom: 16px; background: rgba(255,255,255,0.02); }
+    [data-theme="light"] tbody tr { background: rgba(0,0,0,0.02); }
+    td { padding: 6px 0; border: none; }
+    .col-num, .col-note { display: none; }
+    .col-fav { position: absolute; top: 20px; right: 20px; width: auto; }
+    tbody tr { position: relative; }
+    .vuz-name { font-size: 16px; }
+    .vuz-dir { margin-bottom: 12px; }
+    .score-badge { width: 100%; justify-content: center; padding: 12px; margin-bottom: 4px; }
+    .status-btn { padding: 12px; margin-top: 12px; }
+    .chance-hint { justify-content: center; margin-bottom: 8px; }
+    .vuz-page-header { flex-direction: column; align-items: flex-start; }
+    .header-actions { width: 100%; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+
+<div class="background-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+<canvas id="net"></canvas>
+
+<div class="container">
+  <header>
+    <div class="header-content">
+      <h1>Штаб поступления 2027</h1>
+      <p>Санкт-Петербург · ИТ и искусственный интеллект · 13 вузов · 50 направлений</p>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="btn-vuz-page">
+        <span class="icon">🎓</span> Сайты вузов
+      </button>
+      <button class="icon-btn" id="theme-toggle" title="Сменить тему">🌙</button>
+    </div>
+  </header>
+
+  <div id="main-page" class="page">
+    <div class="calculator-panel">
+      <div class="calculator-section">
+        <div class="section-title">Баллы ЕГЭ (3 предмета)</div>
+        <div class="subjects-grid">
+          <div class="subject-input-group">
+            <label>Русский язык</label>
+            <input type="number" class="score-input" id="sub-rus" placeholder="0" min="0" max="100">
+          </div>
+          <div class="subject-input-group">
+            <label>Математика</label>
+            <input type="number" class="score-input" id="sub-math" placeholder="0" min="0" max="100">
+          </div>
+          <div class="subject-input-group">
+            <label>Информатика</label>
+            <input type="number" class="score-input" id="sub-inf" placeholder="0" min="0" max="100">
+          </div>
+        </div>
+      </div>
+
+      <div class="calculator-section">
+        <div class="section-title">
+          <span>Индивидуальные достижения (ИД)</span>
+          <span class="section-title-hint" id="bonus-summary">0 / 10 баллов</span>
+        </div>
+        <div class="bonus-toggles" id="bonus-toggles">
+          <label class="bonus-toggle"><input type="checkbox" value="10" data-bonus="olympiad"><span class="bonus-value">+10</span><span>Победитель/призёр олимпиад</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="8" data-bonus="medal"><span class="bonus-value">+8</span><span>Аттестат с отличием</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="5" data-bonus="gto"><span class="bonus-value">+5</span><span>Значок ГТО</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="5" data-bonus="volunteer"><span class="bonus-value">+5</span><span>Волонтёрство</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="5" data-bonus="sport"><span class="bonus-value">+5</span><span>Спортивные разряды / КМС</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="1" data-bonus="essay"><span class="bonus-value">+1</span><span>Итоговое сочинение (только ЛЭТИ)</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="5" data-bonus="code"><span class="bonus-value">+5</span><span>«Код будущего» / курсы</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="5" data-bonus="army"><span class="bonus-value">+5</span><span>Служба в армии</span></label>
+          <label class="bonus-toggle"><input type="checkbox" value="5" data-bonus="target"><span class="bonus-value">+5</span><span>Целевые ИД (профориентация)</span></label>
+        </div>
+      </div>
+
+      <div class="total-score-box">
+        <div class="total-score-label">Итоговая сумма</div>
+        <div class="total-score-value" id="total-score-display">0</div>
+        <div class="total-score-hint" id="total-score-hint">Введи баллы ЕГЭ</div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Всего направлений</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Показано</div>
+        <div class="stat-value" id="stat-shown">0</div>
+      </div>
+      <div class="stat-card" id="stat-limit-card">
+        <div class="stat-label">Вузов / Направлений</div>
+        <div class="stat-value" id="stat-limit">0/5 · 0/25</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="search" placeholder="Поиск по вузу, направлению, профилю...">
+      </div>
+
+      <div class="filters-row">
+        <div class="filter-group">
+          <span class="filter-group-label">Профиль:</span>
+          <button class="filter-btn active" data-type="">Все</button>
+          <button class="filter-btn" data-type="it" style="color: var(--accent);">ИТ / Код</button>
+          <button class="filter-btn" data-type="ai" style="color: var(--dream);">ИИ</button>
+          <button class="filter-btn" data-type="ib" style="color: var(--warning);">ИБ</button>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group-label">Вуз:</span>
+          <select id="filter-vuz" class="vuz-select">
+            <option value="">Все вузы</option>
+            <option value="СПбГУТ (Бонч)">СПбГУТ</option>
+            <option value="ГУАП">ГУАП</option>
+            <option value="ЛЭТИ">ЛЭТИ</option>
+            <option value="Политех (СПбПУ)">Политех</option>
+            <option value="СПбГТИ">СПбГТИ</option>
+            <option value="СПбГМТУ">Корабелка</option>
+            <option value="ВОЕНМЕХ">ВОЕНМЕХ</option>
+            <option value="СПбГУПТД">СПбГУПТД</option>
+            <option value="СПбГЭУ">СПбГЭУ</option>
+            <option value="Герцена">Герцена</option>
+            <option value="ИТМО">ИТМО</option>
+            <option value="СПбГУ">СПбГУ</option>
+            <option value="ВШЭ">ВШЭ</option>
+          </select>
+        </div>
+
+        <button class="filter-btn filter-btn--star" id="filter-fav">★ Избранное</button>
+      </div>
+
+      <select class="sort-select" id="sort">
+        <option value="default">По порядку</option>
+        <option value="scoreAsc">Балл ↑</option>
+        <option value="scoreDesc">Балл ↓</option>
+        <option value="chance">Шансы ↓ (сначала доступные)</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-fav">★</th>
+            <th class="col-num">№</th>
+            <th class="col-vuz">Вуз / Направление</th>
+            <th class="col-dir">Профиль</th>
+            <th class="col-score">Проходной / Шансы</th>
+            <th class="col-status">Статус подачи</th>
+            <th class="col-note">Примечание</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="info-section">
+      <div class="info-card">
+        <h3>Базовый пакет документов</h3>
+        <ul class="info-list">
+          <li>Заявление — автоматически на Госуслугах</li>
+          <li>Паспорт — подтягивается из профиля</li>
+          <li>СНИЛС — для идентификации в суперсервисе</li>
+          <li>Аттестат / свидетельство СПО — проверить реквизиты</li>
+          <li>Сертификат ЕГЭ — проверить все экзамены</li>
+          <li>Документы на квоты — если есть право</li>
+          <li>Дипломы олимпиад и ИД (ГТО, волонтёрство)</li>
+          <li>Медицинская справка — для ИТ не нужна</li>
+          <li>Фото и прочее — по требованию вуза</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Когда и где подавать</h3>
+        <ul class="info-list">
+          <li>Открытие приёма: не позднее 20 июня</li>
+          <li>Крайний срок подачи: 25 июля</li>
+          <li>Согласие на зачисление: начало августа</li>
+          <li>До 5 вузов, до 5 направлений в каждом</li>
+          <li>Только через суперсервис или лично</li>
+          <li>Внутренние экзамены: даты на сайте вуза</li>
+          <li>Все вузы из таблицы входят в базу суперсервиса</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="vuz-page" class="page hidden">
+    <div class="vuz-page-header">
+      <h1>Сайты приёмных комиссий</h1>
+      <button class="back-btn" id="btn-back">
+        <span>←</span> Назад к таблице
+      </button>
+    </div>
+    <div class="vuz-cards-grid" id="vuz-cards-grid"></div>
+  </div>
+
+  <footer>
+    Проходные баллы ориентировочные (2025–2026 гг.). Точные значения на сайтах приёмных комиссий в июне–июле.
+  </footer>
+</div>
+
+<script>
+// ================= ДАННЫЕ =================
+const data = [
+  {vuz:"СПбГУТ (Бонч)", dir:"09.03.04 Программная инженерия", type:"it", profile:"Базовый ИТ-профиль, сильная кафедра разработки ПО", score:253, note:"Приоритет 1. ВУЦ: подача в октябре, набор со 2 и 3 курса (только юноши)", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"Широкий ИТ-профиль, много проектов с индустрией", score:250, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"Данные, разработка, администрирование", score:245, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"10.03.01 Информационная безопасность", type:"ib", profile:"ИБ, сильные кафедры, востребованность", score:240, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"02.03.02 Фундаментальная информатика и ИТ", type:"it", profile:"Математическая база, данные, алгоритмы", score:245, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"09.03.03 Прикладная информатика", type:"it", profile:"Прикладная разработка, цифровые сервисы", score:240, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"27.03.04 Управление в технических системах", type:"it", profile:"Пересечение ИТ и автоматики", score:220, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"01.03.04 Прикладная математика", type:"it", profile:"Математика + программирование", score:230, note:"", tag:"", tagType:""},
+  {vuz:"СПбГУТ (Бонч)", dir:"11.03.02 Инфокоммуникационные технологии", type:"it", profile:"Сети и связь; низкий конкурс", score:210, note:"Официальных данных нет. Ориентир на минималки", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГУТ (Бонч)", dir:"11.03.01 Радиотехника", type:"it", profile:"Радиотехника и связь, невысокий конкурс", score:195, note:"", tag:"", tagType:""},
+  {vuz:"ГУАП", dir:"09.03.04 Программная инженерия", type:"it", profile:"Разработка ПО, хорошая поддержка студентов", score:240, note:"", tag:"", tagType:""},
+  {vuz:"ГУАП", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"Системное программирование, встроенные системы", score:235, note:"", tag:"", tagType:""},
+  {vuz:"ГУАП", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"Запасной надёжный вариант", score:230, note:"Запасной для «мечты»", tag:"запасной", tagType:"backup"},
+  {vuz:"ГУАП", dir:"02.03.02 Фундаментальная информатика и ИТ", type:"it", profile:"Теория вычислений, данные, алгоритмы", score:225, note:"Запасной для «мечты»", tag:"запасной", tagType:"backup"},
+  {vuz:"ГУАП", dir:"09.03.03 Прикладная информатика", type:"ai", profile:"Профиль «Искусственный интеллект и большие данные»", score:240, note:"ИИ-профиль; официальных данных нет", tag:"оценка", tagType:"estimate"},
+  {vuz:"ГУАП", dir:"12.03.01 Приборостроение", type:"it", profile:"Аэрокосмический профиль, датчики и системы", score:200, note:"", tag:"", tagType:""},
+  {vuz:"ГУАП", dir:"27.03.04 Управление в технических системах", type:"it", profile:"Автоматика, робототехника, киберфизика", score:210, note:"", tag:"", tagType:""},
+  {vuz:"ГУАП", dir:"11.03.01 Радиотехника", type:"it", profile:"Радиотехника, аэрокосмический профиль", score:195, note:"", tag:"", tagType:""},
+  {vuz:"ЛЭТИ", dir:"09.03.04 Программная инженерия", type:"it", profile:"Сильный ИТ-профиль; основной запас для «мечты»", score:260, note:"Запасной для «мечты»", tag:"запасной", tagType:"backup"},
+  {vuz:"ЛЭТИ", dir:"09.03.01 Информатика и вычислительная техника", type:"ai", profile:"Профиль «Искусственный интеллект», ~100 мест", score:255, note:"Прямой ИИ-профиль; запасной", tag:"запасной", tagType:"backup"},
+  {vuz:"ЛЭТИ", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"Данные, разработка, ИТ-сервисы", score:250, note:"", tag:"", tagType:""},
+  {vuz:"ЛЭТИ", dir:"10.03.01 Информационная безопасность", type:"ib", profile:"ИБ, кафедры при поддержке индустрии", score:245, note:"", tag:"", tagType:""},
+  {vuz:"Политех (СПбПУ)", dir:"27.03.04 Управление в технических системах", type:"ai", profile:"«Интеллектуальные системы обработки информации и управления»", score:258, note:"Самое доступное ИИ-направление Политеха", tag:"оценка", tagType:"estimate"},
+  {vuz:"Политех (СПбПУ)", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"Разработка компьютерных систем, цифровые экосистемы", score:276, note:"Выше суммы баллов — только с ИД/олимпиадой", tag:"", tagType:""},
+  {vuz:"Политех (СПбПУ)", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"ИТ-системы, данные", score:276, note:"Выше суммы баллов", tag:"", tagType:""},
+  {vuz:"Политех (СПбПУ)", dir:"09.03.04 Программная инженерия", type:"it", profile:"Разработка ПО; 110 бюджетных мест", score:286, note:"Выше суммы баллов", tag:"", tagType:""},
+  {vuz:"Политех (СПбПУ)", dir:"09.03.03 Прикладная информатика", type:"it", profile:"«Интеллектуальные инфокоммуникационные технологии»", score:281, note:"Выше суммы баллов", tag:"", tagType:""},
+  {vuz:"Политех (СПбПУ)", dir:"01.03.02 Прикладная математика и информатика", type:"ai", profile:"«Математическое моделирование и ИИ»", score:279, note:"Выше суммы баллов", tag:"", tagType:""},
+  {vuz:"Политех (СПбПУ)", dir:"02.03.01 Математика и компьютерные науки", type:"ai", profile:"«Системы ИИ и суперкомпьютерные технологии»", score:285, note:"Флагманский ИИ-профиль вуза", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГТИ", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"ИТ-системы; низкий проходной для вуза такого уровня", score:215, note:"Самые доступные ИТ-направления города в 2025", tag:"", tagType:""},
+  {vuz:"СПбГТИ", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"САПР, автоматизированные системы обработки информации", score:226, note:"", tag:"", tagType:""},
+  {vuz:"СПбГТИ", dir:"09.03.03 Прикладная информатика", type:"it", profile:"Прикладная информатика в химии / экономике", score:222, note:"", tag:"", tagType:""},
+  {vuz:"СПбГМТУ", dir:"09.03.01 Информатика и вычислительная техника", type:"ai", profile:"«ИИ и цифровые технологии в промышленности»; 43 места", score:241, note:"Проходной 2025: 224 → 2026: 241. Один из самых доступных ИИ-профилей", tag:"", tagType:""},
+  {vuz:"ВОЕНМЕХ", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"Вычислительные системы; бюджет от ~221", score:221, note:"Развитый ИТ-блок при оборонном вузе", tag:"", tagType:""},
+  {vuz:"ВОЕНМЕХ", dir:"09.03.04 Программная инженерия", type:"it", profile:"Разработка ПО в оборонной тематике", score:225, note:"", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГУПТД", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"ИТ-системы; 36 бюджетных мест", score:219, note:"Одно из самых доступных ИТ-направлений города", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГУПТД", dir:"09.03.03 Прикладная информатика", type:"it", profile:"Прикладные ИТ-системы; 50 бюджетных мест", score:225, note:"", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГУПТД", dir:"09.03.03 Прикладная информатика", type:"ai", profile:"«Искусственный интеллект в информационных системах»", score:252, note:"Прямой ИИ-профиль, но всего 3 бюджетных места — риск", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГЭУ", dir:"09.03.03 Прикладная информатика", type:"it", profile:"ИТ + экономика; 17 бюджетных мест", score:252, note:"", tag:"", tagType:""},
+  {vuz:"СПбГЭУ", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"ИТ-системы; всего 5 бюджетных мест", score:258, note:"Мало мест — высокий риск", tag:"оценка", tagType:"estimate"},
+  {vuz:"Герцена", dir:"09.03.02 Информационные системы и технологии", type:"it", profile:"ИТ-профили (дизайн, медиа, бизнес); 35 мест", score:215, note:"Педвуз, но ИТ-факультет с низким проходным", tag:"", tagType:""},
+  {vuz:"ИТМО", dir:"09.03.04 Программная инженерия", type:"ai", profile:"«Нейротехнологии и программирование»", score:299, note:"Мечта: только с олимпиадой или БВИ. Запасные — ЛЭТИ, ГУАП, СПбГТИ, СПбГМТУ", tag:"мечта", tagType:"dream"},
+  {vuz:"ИТМО", dir:"09.03.03 Прикладная информатика", type:"ai", profile:"«Управление эксплуатацией систем ИИ»", score:297, note:"Мечта: без олимпиады не пройти. Запасные — ЛЭТИ, ГУАП, СПбГТИ", tag:"мечта", tagType:"dream"},
+  {vuz:"ИТМО", dir:"02.03.02 Фундаментальная информатика и ИТ", type:"it", profile:"«Компьютерные технологии» — топовый алгоритмический профиль", score:305, note:"Мечта: нужен серьёзный олимпиадный багаж. Запасные — ЛЭТИ, ГУАП", tag:"мечта", tagType:"dream"},
+  {vuz:"ИТМО", dir:"02.03.03 Математическое обеспечение и администрирование ИС", type:"ai", profile:"«Инженерия искусственного интеллекта»", score:310, note:"Мечта. Запасные — ЛЭТИ, ГУАП", tag:"мечта", tagType:"dream"},
+  {vuz:"ИТМО", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"Вычислительные системы и данные", score:285, note:"Мечта: без олимпиад не пройти. Запасные — ЛЭТИ, ГУАП, СПбГТИ", tag:"мечта", tagType:"dream"},
+  {vuz:"СПбГУ", dir:"01.03.02 Прикладная математика и информатика", type:"ai", profile:"«Прикладная математика, процессы управления и ИИ»; ~180 мест", score:267, note:"Достижимо с высокими ИД. Запасные — ЛЭТИ, Политех 27.03.04", tag:"оценка", tagType:"estimate"},
+  {vuz:"СПбГУ", dir:"09.03.03 Прикладная информатика", type:"ai", profile:"«Искусственный интеллект и наука о данных»; 65 мест", score:284, note:"Мечта-уровень. Запасные — ЛЭТИ, Политех", tag:"мечта", tagType:"dream"},
+  {vuz:"ВШЭ", dir:"01.03.02 Прикладная математика и информатика", type:"ai", profile:"«Прикладной анализ данных и ИИ»; 30 мест", score:288, note:"Мечта. Запасные — ЛЭТИ, ГУАП", tag:"мечта", tagType:"dream"},
+  {vuz:"ВШЭ", dir:"09.03.01 Информатика и вычислительная техника", type:"it", profile:"«Компьютерные технологии, системы и сети»; 20 мест", score:280, note:"Мечта. Запасные — ЛЭТИ, ГУАП", tag:"мечта", tagType:"dream"}
+];
+data.forEach((r, i) => r.n = i + 1);
+
+const vuzList = [
+  { name: "СПбГУТ (Бонч)", url: "https://priem.sut.ru", desc: "Сильнейший ИТ-вуз в области телекоммуникаций. Приёмная комиссия: priem.sut.ru.", short: "Бонч" },
+  { name: "ГУАП", url: "https://priem.guap.ru", desc: "Аэрокосмический вуз с развитым ИТ-блоком. Приёмная комиссия: priem.guap.ru.", short: "ГУАП" },
+  { name: "ЛЭТИ", url: "https://abiturient.etu.ru", desc: "Старейший электротехнический вуз, сильная ИТ-школа. Абитуриенту: abiturient.etu.ru.", short: "ЛЭТИ" },
+  { name: "Политех (СПбПУ)", url: "https://www.spbstu.ru/education/admission/", desc: "Крупнейший технический университет. Раздел абитуриента: spbstu.ru.", short: "Политех" },
+  { name: "СПбГТИ", url: "https://spbti.ru/abitur/", desc: "Технологический институт. Раздел абитуриента: spbti.ru.", short: "СПбГТИ" },
+  { name: "СПбГМТУ", url: "https://www.spbmtu.ru/ru/pk/", desc: "Корабелка. Приёмная комиссия: spbmtu.ru.", short: "Корабелка" },
+  { name: "ВОЕНМЕХ", url: "https://www.voenmeh.ru/postupayushchim", desc: "БГТУ «Военмех». Раздел для поступающих: voenmeh.ru.", short: "ВОЕНМЕХ" },
+  { name: "СПбГУПТД", url: "https://sutd.ru/ru/abiturient/", desc: "Университет промышленных технологий и дизайна. Абитуриенту: sutd.ru.", short: "СПбГУПТД" },
+  { name: "СПбГЭУ", url: "https://unecon.ru/abiturient/", desc: "Экономический университет с ИТ-направлениями. Абитуриенту: unecon.ru.", short: "СПбГЭУ" },
+  { name: "Герцена", url: "https://herzen.spb.ru/abiturient/", desc: "Российский государственный педагогический университет им. А. И. Герцена.", short: "Герцена" },
+  { name: "ИТМО", url: "https://admission.itmo.ru", desc: "Топовый ИТ-вуз России. Приёмная комиссия: admission.itmo.ru.", short: "ИТМО" },
+  { name: "СПбГУ", url: "https://abiturient.spbu.ru", desc: "Санкт-Петербургский государственный университет. Абитуриенту: abiturient.spbu.ru.", short: "СПбГУ" },
+  { name: "ВШЭ", url: "https://spb.hse.ru/abiturient/", desc: "НИУ ВШЭ (Санкт-Петербург). Раздел абитуриента: spb.hse.ru.", short: "ВШЭ" }
+];
+
+const TYPE_LABELS = { it: 'ИТ', ai: 'ИИ', ib: 'ИБ' };
+const STATUS_LABELS = { none: 'Не подал', applied: 'Подал', original: 'Оригинал', enrolled: 'Зачислен' };
+const STATUS_NEXT = { none: 'applied', applied: 'original', original: 'enrolled', enrolled: 'none' };
+
+// ================= СОСТОЯНИЕ =================
+let currentVuz = '';
+let currentType = '';
+let currentSort = 'default';
+let currentSearch = '';
+let onlyFav = false;
+let myScores = { rus: '', math: '', inf: '' };
+let bonuses = {};
+let favs = [];
+let statuses = {};
+let animateRows = false;
+let shownTotalValue = 0;
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('admission_state');
+    if (s) {
+      const parsed = JSON.parse(s);
+      myScores = parsed.myScores || myScores;
+      bonuses = parsed.bonuses || {};
+      favs = parsed.favs || [];
+      statuses = parsed.statuses || {};
+    }
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem('admission_state', JSON.stringify({ myScores, bonuses, favs, statuses })); } catch(e) {}
+}
+
+// ================= УТИЛИТЫ =================
+function getRawBonusScore() {
+  let sum = 0;
+  document.querySelectorAll('.bonus-toggle input:checked').forEach(cb => { sum += Number(cb.value); });
+  return sum;
+}
+function getCappedBonusScore() {
+  const raw = getRawBonusScore();
+  const hasTarget = document.querySelector('input[data-bonus="target"]')?.checked;
+  const max = hasTarget ? 15 : 10;
+  return Math.min(raw, max);
+}
+function getEgeSum() {
+  let sum = 0;
+  if (myScores.rus) sum += Number(myScores.rus);
+  if (myScores.math) sum += Number(myScores.math);
+  if (myScores.inf) sum += Number(myScores.inf);
+  return sum;
+}
+function getTotalScore() { return getEgeSum() + getCappedBonusScore(); }
+
+function getScoreClass(score) {
+  if (score === 0) return 'score-neutral';
+  if (score >= 280) return 'score-dream';
+  if (score >= 250) return 'score-high';
+  if (score >= 230) return 'score-mid';
+  return 'score-low';
+}
+function getChance(rScore) {
+  if (rScore === 0) return { label: 'Платно', cls: 'no', diff: -999 };
+  const myScore = getTotalScore();
+  if (myScore === 0) return { label: 'Введи баллы', cls: '', diff: 0 };
+  const diff = myScore - rScore;
+  if (diff >= 15) return { label: `✓ Высокие шансы (+${diff})`, cls: 'ok', diff };
+  if (diff >= 5) return { label: `✓ Проходишь (+${diff})`, cls: 'ok', diff };
+  if (diff >= -10) return { label: `≈ На грани (${diff > 0 ? '+' : ''}${diff})`, cls: 'risk', diff };
+  return { label: `✕ Мало (${diff})`, cls: 'no', diff };
+}
+
+// ================= ЧАСТИЦЫ: ЖИВОЙ ФОН + МОРФИНГ =================
+const cv = document.getElementById('net');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, particles = [], sparks = [], streaks = [];
+let pMode = 'idle'; // idle | gather | explode
+let transitioning = false;
+let focusX = 0, focusY = 0;
+
+function resizeCanvas() {
+  W = cv.width = innerWidth;
+  H = cv.height = innerHeight;
+  if (particles.length === 0) initParticles();
+}
+function initParticles() {
+  const count = Math.min(130, Math.round(W * H / 14000));
+  particles = [];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W, y: Math.random() * H,
+      dx: (Math.random() - 0.5) * 0.22, dy: (Math.random() - 0.5) * 0.22,
+      s: 1 + Math.random() * 2.1,
+      c: [59, 130, 246, 0.55][3] ? pickColor() : null,
+      tw: Math.random() * Math.PI * 2
+    });
+  }
+}
+function pickColor() {
+  const r = Math.random();
+  if (r < 0.45) return [59, 130, 246];
+  if (r < 0.75) return [139, 92, 246];
+  if (r < 0.9) return [16, 185, 129];
+  return [236, 72, 153];
+}
+function spawnStreak() {
+  const fromLeft = Math.random() > 0.5;
+  streaks.push({
+    x: fromLeft ? -40 : W + 40,
+    y: Math.random() * H * 0.55,
+    vx: (fromLeft ? 1 : -1) * (9 + Math.random() * 5),
+    vy: 2 + Math.random() * 2,
+    life: 1
+  });
+}
+function spawnSparks(n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 4 + Math.random() * 11;
+    sparks.push({
+      x: focusX, y: focusY,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 1, s: 1 + Math.random() * 2.4,
+      c: pickColor()
+    });
+  }
+}
+function showShockwave() {
+  ['shockwave', 'shockwave second'].forEach(cls => {
+    const d = document.createElement('div');
+    d.className = cls;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1100);
+  });
+}
+function drawParticles(t) {
+  ctx.clearRect(0, 0, W, H);
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const baseAlpha = isLight ? 0.5 : 0.8;
+
+  // линии-связи
+  if (pMode === 'idle') {
+    ctx.lineWidth = 1;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 12100) {
+          const alpha = (1 - Math.sqrt(d2) / 110) * 0.14 * baseAlpha;
+          ctx.strokeStyle = `rgba(99, 140, 255, ${alpha})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // частицы
+  for (const p of particles) {
+    p.tw += 0.03;
+    const tw2 = 0.7 + 0.3 * Math.sin(p.tw);
+    const [r, g, b] = p.c;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${r},${g},${b},${baseAlpha * tw2})`;
+    ctx.shadowColor = `rgba(${r},${g},${b},0.9)`;
+    ctx.shadowBlur = pMode === 'explode' ? 22 : 9;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // искры взрыва
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.x += s.vx; s.y += s.vy;
+    s.vx *= 0.95; s.vy *= 0.95;
+    s.life -= 0.02;
+    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+    const [r, g, b] = s.c;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.s * s.life, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${r},${g},${b},${s.life})`;
+    ctx.shadowColor = `rgba(${r},${g},${b},1)`;
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // падающие звёзды
+  for (let i = streaks.length - 1; i >= 0; i--) {
+    const st = streaks[i];
+    st.x += st.vx; st.y += st.vy; st.life -= 0.02;
+    if (st.life <= 0 || st.x < -80 || st.x > W + 80) { streaks.splice(i, 1); continue; }
+    const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 9, st.y - st.vy * 9);
+    grad.addColorStop(0, `rgba(190, 210, 255, ${0.85 * st.life})`);
+    grad.addColorStop(1, 'rgba(190, 210, 255, 0)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(st.x, st.y);
+    ctx.lineTo(st.x - st.vx * 9, st.y - st.vy * 9);
+    ctx.stroke();
+  }
+}
+function tickParticles() {
+  if (pMode === 'idle') {
+    for (const p of particles) {
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+    }
+    if (Math.random() < 0.006 && streaks.length < 2) spawnStreak();
+  } else if (pMode === 'gather') {
+    for (const p of particles) {
+      p.x += (focusX - p.x) * 0.14 + Math.sin(p.tw) * 3;
+      p.y += (focusY - p.y) * 0.14 + Math.cos(p.tw) * 3;
+    }
+  } else if (pMode === 'explode') {
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.94; p.vy *= 0.94;
+      if (p.x < -60) p.x = W + 50; if (p.x > W + 60) p.x = -50;
+      if (p.y < -60) p.y = H + 50; if (p.y > H + 60) p.y = -50;
+    }
+  }
+  drawParticles(performance.now());
+  requestAnimationFrame(tickParticles);
+}
+function startExplosion() {
+  particles.forEach(p => {
+    const a = Math.atan2(p.y - focusY, p.x - focusX) + (Math.random() - 0.5) * 0.6;
+    const sp = 7 + Math.random() * 11;
+    p.vx = Math.cos(a) * sp;
+    p.vy = Math.sin(a) * sp;
+  });
+  spawnSparks(70);
+  showShockwave();
+}
+
+// ================= МОРФ-ПЕРЕХОД =================
+function morph(switchFn) {
+  if (transitioning) { switchFn(); return; }
+  transitioning = true;
+  focusX = W / 2; focusY = H * 0.4;
+  pMode = 'gather';
+  const pages = [document.getElementById('main-page'), document.getElementById('vuz-page')];
+  const visible = pages.find(p => !p.classList.contains('hidden'));
+  if (visible) visible.classList.add('page-out');
+
+  setTimeout(() => {
+    pMode = 'explode';
+    startExplosion();
+    switchFn();
+    const nowVisible = pages.find(p => !p.classList.contains('hidden'));
+    if (nowVisible) {
+      nowVisible.classList.remove('page-out');
+      nowVisible.classList.add('page-pre');
+      requestAnimationFrame(() => requestAnimationFrame(() => nowVisible.classList.remove('page-pre')));
+    }
+  }, 440);
+  setTimeout(() => {
+    pMode = 'idle';
+    if (visible) visible.classList.remove('page-out');
+    transitioning = false;
+    animateRows = true;
+    render();
+    setTimeout(() => { animateRows = false; }, 900);
+  }, 1500);
+}
+
+// ================= ИНИЦИАЛИЗАЦИЯ =================
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  resizeCanvas();
+  tickParticles();
+
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  document.getElementById('theme-toggle').textContent = savedTheme === 'light' ? '☀️' : '🌙';
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    morph(() => {
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('theme-toggle').textContent = next === 'light' ? '☀️' : '🌙';
+      localStorage.setItem('theme', next);
+    });
+  });
+
+  document.getElementById('sub-rus').value = myScores.rus;
+  document.getElementById('sub-math').value = myScores.math;
+  document.getElementById('sub-inf').value = myScores.inf;
+
+  document.querySelectorAll('.bonus-toggle input').forEach(cb => { cb.checked = !!bonuses[cb.dataset.bonus]; });
+  updateBonusVisuals();
+  updateTotalDisplay();
+  animateRows = true;
+  render();
+  setTimeout(() => { animateRows = false; }, 900);
+
+  renderVuzPage();
+
+  document.getElementById('btn-vuz-page').addEventListener('click', () => {
+    morph(() => {
+      document.getElementById('main-page').classList.add('hidden');
+      document.getElementById('vuz-page').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    });
+  });
+  document.getElementById('btn-back').addEventListener('click', () => {
+    morph(() => {
+      document.getElementById('vuz-page').classList.add('hidden');
+      document.getElementById('main-page').classList.remove('hidden');
+      window.scrollTo({ top: 0 });
+    });
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+});
+
+function renderVuzPage() {
+  const grid = document.getElementById('vuz-cards-grid');
+  grid.innerHTML = vuzList.map((v, i) => `
+    <div class="vuz-card row-in" style="animation-delay: ${Math.min(i * 0.06, 0.7)}s">
+      <div class="vuz-card-header">
+        <div class="vuz-card-title">${v.name}</div>
+        <div class="vuz-card-badge">${v.short}</div>
+      </div>
+      <div class="vuz-card-desc">${v.desc}</div>
+      <div class="vuz-card-actions">
+        <a href="${v.url}" target="_blank" rel="noopener" class="vuz-card-link">
+          Перейти на сайт →
+        </a>
+      </div>
+    </div>
+  `).join('');
+
+  // 3D-параллакс карточек от курсора
+  grid.querySelectorAll('.vuz-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${px * 7}deg) rotateX(${-py * 7}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+}
+
+// ================= СОБЫТИЯ =================
+document.querySelectorAll('.score-input').forEach(input => {
+  input.addEventListener('input', (e) => {
+    const key = e.target.id.replace('sub-', '');
+    let v = Number(e.target.value);
+    if (isNaN(v)) v = 0;
+    if (v > 100) { v = 100; e.target.value = 100; }
+    if (v < 0) { v = 0; e.target.value = 0; }
+    myScores[key] = e.target.value === '' ? '' : String(v);
+    saveState();
+    updateTotalDisplay();
+    render();
+  });
+});
+
+document.querySelectorAll('.bonus-toggle input').forEach(cb => {
+  cb.addEventListener('change', (e) => {
+    bonuses[e.target.dataset.bonus] = e.target.checked;
+    saveState();
+    updateBonusVisuals();
+    updateTotalDisplay();
+    render();
+  });
+});
+
+function updateBonusVisuals() {
+  document.querySelectorAll('.bonus-toggle').forEach(label => {
+    const cb = label.querySelector('input');
+    label.classList.toggle('active', cb.checked);
+  });
+}
+
+function updateTotalDisplay() {
+  const total = getTotalScore();
+  const rawBonus = getRawBonusScore();
+  const cappedBonus = getCappedBonusScore();
+  const hasTarget = document.querySelector('input[data-bonus="target"]')?.checked;
+  const maxBonus = hasTarget ? 15 : 10;
+
+  tweenTotal(total);
+
+  const hintEl = document.getElementById('total-score-hint');
+  if (getEgeSum() === 0 && cappedBonus === 0) {
+    hintEl.textContent = 'Введи баллы ЕГЭ';
+  } else {
+    hintEl.innerHTML = `ЕГЭ: <b>${getEgeSum()}</b> · ИД: <b>${cappedBonus}</b>${rawBonus > maxBonus ? ` (из ${rawBonus})` : ''}`;
+  }
+
+  const summaryEl = document.getElementById('bonus-summary');
+  if (summaryEl) {
+    if (rawBonus > maxBonus) {
+      summaryEl.textContent = `${cappedBonus} / ${maxBonus} баллов (лишние ${rawBonus - maxBonus} сгорели)`;
+      summaryEl.style.color = 'var(--warning)';
+    } else {
+      summaryEl.textContent = `${cappedBonus} / ${maxBonus} баллов`;
+      summaryEl.style.color = '';
+    }
+  }
+}
+
+// плавный счётчик итоговой суммы
+function tweenTotal(target) {
+  const from = shownTotalValue;
+  const to = target;
+  if (from === to) { document.getElementById('total-score-display').textContent = to; return; }
+  const start = performance.now();
+  const dur = 480;
+  function step(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = Math.round(from + (to - from) * eased);
+    document.getElementById('total-score-display').textContent = val;
+    if (t < 1) requestAnimationFrame(step);
+    else shownTotalValue = to;
+  }
+  requestAnimationFrame(step);
+  shownTotalValue = to;
+}
+
+document.getElementById('search').addEventListener('input', (e) => {
+  currentSearch = e.target.value.trim().toLowerCase();
+  render();
+});
+document.getElementById('sort').addEventListener('change', (e) => { currentSort = e.target.value; render(); });
+document.getElementById('filter-vuz').addEventListener('change', (e) => { currentVuz = e.target.value; render(); });
+
+document.querySelectorAll('.filter-btn[data-type]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn[data-type]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = btn.dataset.type;
+    render();
+  });
+});
+
+document.getElementById('filter-fav').addEventListener('click', (e) => {
+  onlyFav = !onlyFav;
+  e.target.classList.toggle('active', onlyFav);
+  render();
+});
+
+document.getElementById('tbody').addEventListener('click', (e) => {
+  const favBtn = e.target.closest('.fav-btn');
+  const statusBtn = e.target.closest('.status-btn');
+
+  if (favBtn) {
+    const n = Number(favBtn.dataset.fav);
+    const idx = favs.indexOf(n);
+    if (idx > -1) favs.splice(idx, 1);
+    else favs.push(n);
+    saveState();
+    render();
+    return;
+  }
+  if (statusBtn) {
+    const n = Number(statusBtn.dataset.statusId);
+    const cur = statuses[n] || 'none';
+    const next = STATUS_NEXT[cur];
+    if (next === 'none') delete statuses[n];
+    else statuses[n] = next;
+    saveState();
+    render();
+    return;
+  }
+});
+
+// ================= РЕНДЕР =================
+function render() {
+  let rows = data.filter(r => {
+    if (currentVuz && r.vuz !== currentVuz) return false;
+    if (currentType && r.type !== currentType) return false;
+    if (onlyFav && !favs.includes(r.n)) return false;
+    if (currentSearch) {
+      const hay = (r.vuz + ' ' + r.dir + ' ' + r.profile + ' ' + r.note).toLowerCase();
+      if (!hay.includes(currentSearch)) return false;
+    }
+    return true;
+  });
+
+  if (currentSort === 'scoreAsc') rows.sort((a,b)=>a.score-b.score);
+  else if (currentSort === 'scoreDesc') rows.sort((a,b)=>b.score-a.score);
+  else if (currentSort === 'chance') {
+    rows.sort((a, b) => getChance(b.score).diff - getChance(a.score).diff);
+  } else rows.sort((a,b)=>a.n-b.n);
+
+  const tbody = document.getElementById('tbody');
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><span class="icon">🛸</span>Ничего не найдено — ослабь фильтры или измени поиск</div></td></tr>`;
+  } else {
+    tbody.innerHTML = rows.map((r, index) => {
+      const isFav = favs.includes(r.n);
+      const status = statuses[r.n] || 'none';
+      const chance = getChance(r.score);
+      const rowOpacity = (chance.cls === 'no' && getTotalScore() > 0 && r.score !== 0) ? 'opacity: 0.4;' : '';
+      const typeBadge = r.type ? `<span class="type-badge ${r.type}">${TYPE_LABELS[r.type]}</span>` : '';
+      const rowAnim = animateRows ? `row-in` : '';
+      const animDelay = animateRows ? `animation-delay: ${Math.min(index * 0.025, 0.5)}s;` : '';
+
+      return `
+        <tr class="${isFav ? 'is-fav ' : ''}${rowAnim}" style="${animDelay} ${rowOpacity}">
+          <td class="col-fav">
+            <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${r.n}">${isFav ? '★' : '☆'}</button>
+          </td>
+          <td class="col-num">${r.n}</td>
+          <td class="col-vuz">
+            ${typeBadge}
+            <div class="vuz-name">${r.vuz}</div>
+            <div class="vuz-dir">${r.dir}</div>
+          </td>
+          <td class="col-dir">
+            <div class="profile-text">${r.profile}</div>
+          </td>
+          <td class="col-score">
+            <span class="score-badge ${getScoreClass(r.score)}">${r.score === 0 ? 'Платно' : '≈ ' + r.score}</span>
+            ${chance.cls ? `<div class="chance-hint ${chance.cls}">${chance.label}</div>` : ''}
+          </td>
+          <td class="col-status">
+            <button class="status-btn" data-status="${status}" data-status-id="${r.n}">${STATUS_LABELS[status]}</button>
+          </td>
+          <td class="col-note">
+            <div class="note-text">${r.note || '—'}</div>
+            ${r.tag ? `<span class="tag tag-${r.tagType}">${r.tag}</span>` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('stat-total').textContent = data.length;
+  document.getElementById('stat-shown').textContent = rows.length;
+
+  const applied = Object.entries(statuses).filter(([_, s]) => s !== 'none');
+  const appliedVuz = new Set(applied.map(([n]) => data.find(r => r.n == n)?.vuz).filter(Boolean));
+  document.getElementById('stat-limit').innerHTML = `${appliedVuz.size}/5 · ${applied.length}/25`;
+
+  const limitCard = document.getElementById('stat-limit-card');
+  if (appliedVuz.size > 5 || applied.length > 25) limitCard.classList.add('danger');
+  else limitCard.classList.remove('danger');
+}
+</script>
+</body>
+</html>
